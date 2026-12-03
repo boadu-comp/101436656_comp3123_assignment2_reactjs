@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Uploaded files
+uploads/
+
+# macOS
+.DS_Store
+
+# Exclude copied Assignment 1 evidence
+/backend/postman/
+/backend/screenshots/
