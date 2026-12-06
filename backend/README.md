@@ -1,273 +1,611 @@
-# COMP3123 Assignment 1: Secure Employee Management REST API
-A RESTful backend built with Node.js, Express, MongoDB and Mongoose. Users can register, sign in with a username or email, receive a JWT, and manage only the employees they created. No frontend is required for this assignment.
-Course: COMP3123 Full Stack Development
-Assignment: Assignment 1
-Student ID: 101436656
-Database name: comp3123_assignment1
-Due date: October 18, 2026 
-GitHub repository: https://github.com/boadu-comp/101436656_COMP3123_Assignment1
-1. Technology stack
-- Node.js 20+ and Express 4
-- MongoDB and Mongoose ODM
-- JWT (jsonwebtoken) to authenticate requests
-- bcryptjs (12 salt rounds) to hash passwords
-- express-validator to validate request bodies, IDs and query strings
-- helmet for security-related HTTP headers
-- express-rate-limit for 429 Too Many Requests protection
-- winston for JSON logs written locally
-- dotenv for configuration secrets
-- Postman to test the API
-2. Project structure
-101436656_COMP3123_Assignment1/
+# COMP3123 Assignment 2: Employee Management Backend API
+
+**Course:** COMP3123 Full Stack Development
+**Assignment:** Assignment 2, MERN Application
+**Student ID:** 101436656
+**Database:** `comp3123_assignment2`
+**Repository:** https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs
+
+## 1. Overview
+
+This directory contains the Node.js and Express backend for the Employee Management System.
+
+The backend extends the secure REST API developed for Assignment 1 and integrates it with a React frontend.
+
+It provides JWT authentication, employee CRUD operations, employee search, optional profile picture uploads, and MongoDB Atlas integration.
+
+Each authenticated user can manage only the employee records associated with their account.
+
+The frontend communicates with the backend through Axios. MongoDB connections and database operations are handled exclusively by the backend.
+
+For full application documentation, see the [main README](../README.md).
+
+## 2. Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Node.js | JavaScript runtime |
+| Express.js | REST API framework |
+| MongoDB Atlas | Cloud database |
+| Mongoose | MongoDB object modeling |
+| JSON Web Token | Authentication |
+| bcryptjs | Password hashing |
+| Multer | Profile picture uploads |
+| cors | Cross-origin resource sharing |
+| express-validator | Request validation |
+| Helmet | HTTP security headers |
+| express-rate-limit | Request rate limiting |
+| Winston | Application logging |
+| dotenv | Environment configuration |
+| Postman | API testing |
+
+## 3. Backend Features
+
+### Authentication
+
+- User registration with username, email, and password
+- User login using username or email
+- Password hashing with bcrypt
+- JWT generation and verification
+- Protected employee endpoints
+- Authentication errors for missing, invalid, or expired tokens
+
+### Employee Management
+
+- Create an employee
+- Retrieve all employees belonging to the authenticated user
+- Retrieve an individual employee
+- Update employee information
+- Delete an employee
+- Enforce employee ownership on the server
+
+### Employee Search
+
+The search endpoint supports:
+
+- Department filtering
+- Position filtering
+- Combined department and position filtering
+- Case-insensitive matching
+- Partial text matching
+- Per-user ownership restrictions
+
+### Profile Picture Management
+
+Users can upload an optional employee profile picture.
+
+Supported image types:
+
+- JPEG
+- PNG
+- WebP
+
+Maximum file size: **2 MB**.
+
+Profile pictures are validated by the backend and stored locally during development.
+
+When a profile picture is replaced, the previous picture is removed.
+
+When an employee is deleted, the associated profile picture is also removed.
+
+### Additional Security
+
+- Helmet security headers
+- CORS configuration
+- Request validation
+- Rate limiting
+- Centralized error handling
+- Application logging
+- Health-check endpoint
+
+## 4. Project Structure
+
+```text
+backend/
 ├── src/
-│   ├── app.js                   Express app, security middleware, routes and /health
-│   ├── server.js                Database connection and server startup
+│   ├── app.js
+│   ├── server.js
 │   ├── config/
-│   │   ├── database.js          Mongoose connection
-│   │   └── env.js               Environment variable loading and checks
+│   │   ├── database.js
+│   │   └── env.js
 │   ├── controllers/
-│   │   ├── userController.js    Registration and login
-│   │   └── employeeController.js  Employee CRUD, authorization checks
+│   │   ├── employeeController.js
+│   │   └── userController.js
 │   ├── middleware/
-│   │   ├── authenticate.js      Verify JWT and resolve the signed-in user
-│   │   ├── errorHandler.js      Central error handler and unknown routes
-│   │   ├── rateLimiters.js      Auth + general request throttling
-│   │   └── requestLogger.js     Record HTTP method/path/status/timing
+│   │   ├── authenticate.js
+│   │   ├── errorHandler.js
+│   │   ├── profileUpload.js
+│   │   ├── rateLimiters.js
+│   │   └── requestLogger.js
 │   ├── models/
-│   │   ├── User.js              User schema, hash password before save
-│   │   └── Employee.js          Employee schema, required `user` reference
+│   │   ├── Employee.js
+│   │   └── User.js
 │   ├── routes/
-│   │   ├── userRoutes.js
-│   │   └── employeeRoutes.js
+│   │   ├── employeeRoutes.js
+│   │   └── userRoutes.js
 │   ├── utils/
 │   │   ├── ApiError.js
 │   │   ├── asyncHandler.js
-│   │   ├── employeeFields.js    Allowed input fields and ownership helper
-│   │   └── logger.js
-│   └── validators/requestValidators.js
-├── tests/employeeFields.test.js
-├──.env.example
-├── scripts/check-syntax.js
-├── postman/COMP3123_Assignment1.postman_collection.json
-├── screenshots/
-├── logs/.gitkeep
+│   │   ├── employeeFields.js
+│   │   ├── logger.js
+│   │   └── profilePictures.js
+│   └── validators/
+│       └── requestValidators.js
+├── tests/
+│   └── employeeFields.test.js
+├── scripts/
+│   └── check-syntax.js
+├── uploads/               # Generated locally, Git ignored
+├── logs/                  # Generated locally, Git ignored
+├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md
-3. Installation and configuration (Mac or Windows)
-Prerequisites: Install Node.js 20 or later, Postman and Git. You also need MongoDB Community Server or a MongoDB Atlas cluster.
-3.1 Clone the repository and install dependencies
-Clone the repository using the real GitHub URL:
-git clone https://github.com/boadu-comp/101436656_COMP3123_Assignment1.git
-cd 101436656_COMP3123_Assignment1
+```
+
+## 5. Installation
+
+### Requirements
+
+- A compatible Node.js and npm installation
+- MongoDB Atlas or a locally running MongoDB server
+- Git
+- Postman for manual API testing
+
+### Install Dependencies
+
+From the backend directory:
+
+```bash
 npm install
-If you already have the project open locally in VS Code, you do not need to clone it again. Open a terminal in that project's root folder and run npm install.
-3.2 Set up environment variables
-Copy the safe example configuration into a local .env file:
+```
+
+### Configure Environment Variables
+
+Create a local environment file:
+
+```bash
 cp .env.example .env
-On Windows Command Prompt use copy .env.example .env instead of cp.
-Edit .env:
+```
+
+Example configuration:
+
+```dotenv
 PORT=3000
-MONGODB_URI=mongodb://127.0.0.1:27017/comp3123_assignment1
-JWT_SECRET=your_own_random_secret_at_least_32_characters_long
-JWT_EXPIRES_IN=1h
 NODE_ENV=development
-Generate a random JWT secret rather than using the example:
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-Copy that output into JWT_SECRET in .env. Never add .env to GitHub, email it, or include it in your ZIP.
-3.3 Start or verify MongoDB
-MongoDB Atlas (used for this assignment): MongoDB Atlas is a cloud-hosted database service. You do not need to start a MongoDB server manually on your Mac. Instead:
-1. Sign in to MongoDB Atlas and open the existing cluster (for this project, Week06Cluster).
-2. Confirm the cluster is available.
-3. Under Network Access, confirm your current IP address is allowed.
-4. Under Database Access, confirm your database user has the required permissions.
-5. In the local .env file, set MONGODB_URI to your private Atlas connection string. Place /comp3123_assignment1 after the host and before any ? options.
-6. Start Express using npm run dev. The application connects to Atlas when it starts, and the terminal should display MongoDB connected.
-Your Atlas URI will resemble the following placeholder only. Do not publish a URI with a real password:
-MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR-CLUSTER.mongodb.net/comp3123_assignment1?retryWrites=true&w=majority
-URL-encode reserved characters in the password when necessary. Actual database credentials must remain in .env only and must not appear in screenshots, documentation or GitHub.
-Local MongoDB (alternative): Start the locally installed MongoDB server before launching the app. Use MONGODB_URI=mongodb://127.0.0.1:27017/comp3123_assignment1. MongoDB creates the database after data is first saved; you can inspect it in MongoDB Compass.
-3.4 Start the Express application
-Run the server:
+
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER.mongodb.net/comp3123_assignment2?retryWrites=true&w=majority
+
+JWT_SECRET=REPLACE_WITH_A_STRONG_RANDOM_SECRET
+JWT_EXPIRES_IN=1h
+
+CORS_ORIGIN=http://localhost:5173
+```
+
+Replace the placeholder MongoDB URI and JWT secret with your own private values.
+
+The database used for Assignment 2 is:
+
+```text
+comp3123_assignment2
+```
+
+Never upload real environment variables, database credentials, JWT secrets, or authentication tokens to GitHub.
+
+### Start the Backend
+
+```bash
 npm run dev
-Or use npm start without automatic restarts. When successful, the terminal prints a MongoDB connection message and API running at http://localhost:3000.
-3.5 Check the connection and API
-Visit http://localhost:3000/health. Expect HTTP 200 and JSON including:
+```
+
+The backend runs locally at:
+
+```text
+http://localhost:3000
+```
+
+The frontend runs separately at:
+
+```text
+http://localhost:5173
+```
+
+## 6. Health Check
+
+**Endpoint:**
+
+```http
+GET /health
+```
+
+**Example successful response:**
+
+```json
 {
   "success": true,
   "status": "ok",
   "database": "connected"
 }
-The real response also includes uptime, timestamp and environment. If MongoDB is unavailable at startup, the server intentionally refuses to start. Check .env and MongoDB first.
-4. Required REST API endpoints
-Base URL: http://localhost:3000
-HTTP method	Route	Success	Authorization
-POST	/api/v1/user/signup	201 Created	Public
-POST	/api/v1/user/login	200 OK	Public
-GET	/api/v1/emp/employees	200 OK	Bearer JWT
-POST	/api/v1/emp/employees	201 Created	Bearer JWT
-GET	/api/v1/emp/employees/:eid	200 OK	Bearer JWT + owner
-PUT	/api/v1/emp/employees/:eid	200 OK	Bearer JWT + owner
-DELETE	/api/v1/emp/employees?eid=xxx	204 No Content	Bearer JWT + owner
-GET	/health	200 OK	Public
+```
 
+The actual response may also contain additional server information such as uptime and timestamp.
 
-Important: The DELETE request uses ?eid= in the query string, not a URL path segment, to match the assignment.
-4.1 Sign up
-POST /api/v1/user/signup with JSON:
+## 7. API Endpoints
+
+Base URL:
+
+```text
+http://localhost:3000
+```
+
+| Method | Endpoint | Description | Authentication |
+| --- | --- | --- | --- |
+| POST | `/api/v1/user/signup` | Register user | Public |
+| POST | `/api/v1/user/login` | Login user | Public |
+| GET | `/api/v1/emp/employees` | List owned employees | JWT |
+| GET | `/api/v1/emp/employees/search` | Search owned employees | JWT |
+| GET | `/api/v1/emp/employees/:eid` | Get one employee | JWT + Owner |
+| POST | `/api/v1/emp/employees` | Create employee | JWT |
+| PUT | `/api/v1/emp/employees/:eid` | Update employee | JWT + Owner |
+| DELETE | `/api/v1/emp/employees?eid=ID` | Delete employee | JWT + Owner |
+
+### Registration
+
+**POST `/api/v1/user/signup`**
+
+Example JSON body:
+
+```json
 {
-  "username": "demo_user_a",
-  "email": "demo.a@example.com",
-  "password": "StudyDemoA1!"
+  "username": "demo_user",
+  "email": "demo@example.com",
+  "password": "DemoPassword123!"
 }
-Responds 201 with a user object that has _id, username, email, created_at, updated_at. The password is never returned. Username and email are unique (stored lowercased). Sample passwords used in this README/Postman are demonstration-only and not real credentials.
-4.2 Log in using username OR email
-POST /api/v1/user/login:
+```
+
+A successful registration returns HTTP `201 Created`.
+
+### Login
+
+**POST `/api/v1/user/login`**
+
+Example JSON body:
+
+```json
 {
-  "username": "demo_user_a",
-  "password": "StudyDemoA1!"
+  "email": "demo@example.com",
+  "password": "DemoPassword123!"
 }
-Alternatively, use "email": "demo.a@example.com" in place of username. A valid login returns 200 and data.token, data.token_type, data.expires_in and a public user profile. Invalid credentials return 401.
-4.3 Attach the JWT to protected routes
-All /api/v1/emp routes must include the header:
+```
+
+A successful login returns a JWT.
+
+The frontend stores this token in browser sessionStorage and uses it for authenticated requests.
+
+These are example credentials only.
+
+### Protected Requests
+
+Employee endpoints require a valid JWT:
+
+```http
 Authorization: Bearer YOUR_JWT_TOKEN
-In Postman, the Authorization tab can use Bearer Token with the token from login. JWTs expire after 1h by default; log in again if necessary. The JWT payload includes the signing authority's sub (subject), which is the signed-in user's MongoDB ID. The backend verifies the signature, expected issuer and expiry and rejects an invalid or missing token.
-4.4 Create an employee
-POST /api/v1/emp/employees with Bearer token and JSON:
+```
+
+A missing, invalid, or expired token returns an authentication error.
+
+### Create Employee
+
+**POST `/api/v1/emp/employees`**
+
+Example employee data:
+
+```json
 {
   "first_name": "Alex",
-  "last_name": "Rivera",
-  "email": "alex.rivera@example.com",
+  "last_name": "Morgan",
+  "email": "alex.morgan@example.com",
   "position": "Software Developer",
-  "salary": 68000,
-  "date_of_joining": "2026-01-12",
-  "department": "IT"
+  "salary": 75000,
+  "date_of_joining": "2026-10-15",
+  "department": "Engineering"
 }
-Responds 201 with the employee, plus user containing the authenticated owner's MongoDB ObjectId. Never supply user yourself: the server uses the verified JWT, and unsupported input fields are rejected.
-4.5 List, retrieve, update and delete employees
-- GET /api/v1/emp/employees returns only that JWT holder's employees, even if other users have created employees.
-- GET /api/v1/emp/employees/EMPLOYEE_ID returns one owned employee.
-- PUT /api/v1/emp/employees/EMPLOYEE_ID accepts allowed fields to update, such as { "position": "Senior Developer", "salary": 73000 }. It does not allow updating the employee owner.
-- DELETE /api/v1/emp/employees?eid=EMPLOYEE_ID responds 204 with no response body.
-Valid employee properties: first_name, last_name, email, position, salary, date_of_joining, department. IDs must be valid MongoDB ObjectIds.
-5. Database models and relationship
-Users: _id, username, email, password (bcrypt hash), created_at, updated_at.
-Employees: _id, first_name, last_name, email, position, salary, date_of_joining, department, user, created_at, updated_at.
-Employee.user is a required Mongoose ObjectId referring to the User model, which represents a one-to-many relationship (one user creates many employees). The ownership field is immutable.
-Ownership is enforced in the database query for lists, and via a server-side ownership check before retrieving a single record, modifying it or deleting it. A user cannot override ownership by supplying a user field or changing eid in the URL. This API responds 403 Forbidden when a valid authenticated user tries to access an existing employee owned by someone else. Unknown records respond 404 Not Found.
-6. Input validation
-All user-controlled JSON, employee IDs and query parameters are validated with express-validator.
-- Signup: username 3-30 chars (letters/digits/underscores), valid unique email, password 8-72 chars containing lowercase, uppercase, digit.
-- Login: password and exactly one of username/email.
-- Employee create: all seven employee data fields required and validated; positive salary, ISO-8601 joining date, email format and reasonable lengths.
-- Employee update: at least one allowed field; validated with the same rules.
-- Employee path/query ID: a valid MongoDB ObjectId.
-- Unknown fields (including user/owner input), malformed JSON and missing fields are rejected.
-Validation failures return 400 and JSON with a message and an errors array containing field names and messages only. Passwords and input values are never copied into validation errors. Unique-key violations return 409 Conflict.
-7. Security implementation
-7.1 Password hashing
-User.js hashes newly created/modified passwords with bcrypt (12 rounds) before MongoDB saves the user. The raw password is not stored, and the hashed password is excluded from normal user queries and all public JSON responses. During login bcrypt.compare checks the candidate against the stored hash.
-7.2 JWT authentication and authorization
-On successful login the server signs a time-limited JWT using the secret stored in .env. The authenticate middleware validates its signature, HS256 algorithm, issuer, expiration and user existence. Employee authorization always uses the user identity from this verified JWT, not from client-controlled JSON or query fields. A missing, invalid or expired token returns 401 Unauthorized.
-7.3 Helmet
-helmet() adds security-related HTTP response headers to reduce exposure to common web risks. For evidence, use Postman to inspect /health response headers, for example X-Content-Type-Options: nosniff or X-Frame-Options: SAMEORIGIN (depending on installed Helmet version).
-7.4 Rate limiting
-Two in-memory IP-based limiters are configured. Both have a 15-minute window:
-Request group	Limit per IP per 15 minutes
-Login and signup combined	10 requests
-General API requests	500 requests
+```
 
+The backend associates the record with the authenticated user.
 
-After exceeding the allowed number, the request returns HTTP 429 Too Many Requests with JSON saying to try again later. Rate limiting helps slow brute-force credential guessing and abuse. The counters are in memory, so they reset on server restart. In production, a shared external rate-limit store would be preferable across multiple servers.
-7.5 Environment variables
-PORT, MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN, NODE_ENV come from .env. The real file is gitignored. .env.example documents the configuration with no real credentials.
-8. HTTP responses and centralized errors
-Status	Example usage
-200 OK	Login, GET, PUT, health check
-201 Created	User registration, employee creation
-204 No Content	Successful DELETE (no response body)
-400 Bad Request	Invalid email/salary/date/ObjectId, missing fields, malformed JSON
-401 Unauthorized	Invalid credentials, missing/invalid/expired JWT
-403 Forbidden	Another user's employee exists, but requester is not the owner
-404 Not Found	Employee or route does not exist
-409 Conflict	Duplicate username or email
-429 Too Many Requests	Login/signup or general rate limit exceeded
-500 Internal Server Error	Unexpected server/database error
+For a request with a profile picture, use `multipart/form-data` and include the employee fields along with a file named `profile_picture`.
 
+### Get Employees
 
-Errors use a consistent shape:
-{
-  "success": false,
-  "message": "Request validation failed",
-  "errors": [ { "field": "salary", "message": "salary must be a positive number below 1,000,000,000" } ]
-}
-A centralized error middleware catches unexpected errors and hides stack traces, tokens, passwords and connection credentials from API responses. Incorrect route paths return JSON 404.
-9. Health check
-GET /health is public and confirms that the Express server responds. It includes status, database (connected/disconnected), process uptime, timestamp and environment. Startup checks ensure the MongoDB connection is established before the server starts accepting API requests.
-10. Local application logs
-Winston writes JSON lines to the locally created:
-- logs/combined.log: requests, startup, authentication attempts and failures, successful employee operations, validation/authorization failures and errors.
-- logs/errors.log: unexpected server errors.
-Logged information includes timestamps, HTTP method/path/status/duration, event type and (when available) the authenticated user ID. The logger does not record request bodies, passwords, JWTs, Authorization headers, database passwords or query values.
-An empty logs/errors.log is normal if no error-level events have occurred. The .gitignore prevents generated .log files from being committed automatically. docs/sample-log.jsonl demonstrates the format; for grading, take a screenshot of your real logs/combined.log after running tests, or include sanitized real evidence if your instructor wants the actual log files.
-11. How to test in Postman
-1. Confirm the MongoDB Atlas cluster is available (or start local MongoDB), then start Express with npm run dev.
-2. In Postman, Import postman/COMP3123_Assignment1.postman_collection.json.
-3. Check collection variable baseUrl is http://localhost:3000 (or change if needed).
-4. Run the first four folders in order. They create two users, sign them in, create employees, test CRUD, reject cross-user access and delete both employees.
-5. The scripts automatically save tokenA, tokenB, employeeAId, employeeBId in Postman collection variables. Avoid printing tokens in screenshots.
-6. The fifth folder is optional and separate. Run its login request at least 11 times in a fresh 15-minute window to demonstrate rate limiting and 429. Doing it with other tests can lock out signup/login while the window is active.
-7. Use a fresh local database or new test usernames if you run sign-up tests repeatedly, because registered users are unique. Invalid test data must never be used as real personal information.
-Extra test cases included: invalid token, missing token, cross-user GET/PUT/DELETE, duplicate username, salary validation, invalid employee ID, unsupported owner field, malformed JSON and non-existing employee. For further cases required by the rubric, manually change request values (e.g. invalid email/date, expired token) and capture results.
-The API collection has demonstration credentials only. Replace with distinct dummy test credentials when you repeat a fresh test run. If sharing collection, ensure it contains no live production credentials or JWTs.
-Other tests: The rubric also calls for invalid email/password/date and missing-field inputs, plus expired-token behavior. The provided collection covers many cases, and you can create additional manual Postman requests for any missing cases. Screenshot HTTP statuses and redact tokens.
-To run the local code checks:
+**GET `/api/v1/emp/employees`**
+
+Returns employee records belonging to the authenticated user.
+
+### Search Employees
+
+**GET `/api/v1/emp/employees/search`**
+
+Example requests:
+
+```http
+GET /api/v1/emp/employees/search?department=Engineering
+
+GET /api/v1/emp/employees/search?position=Developer
+
+GET /api/v1/emp/employees/search?department=Engineering&position=Developer
+```
+
+Search requests require at least one supported filter.
+
+Search results are case-insensitive and restricted to the authenticated user's employees.
+
+### Get Single Employee
+
+**GET `/api/v1/emp/employees/:eid`**
+
+Returns the requested employee if the authenticated user owns the record.
+
+### Update Employee
+
+**PUT `/api/v1/emp/employees/:eid`**
+
+Allows users to update employee information and optionally replace a profile picture.
+
+The existing profile picture remains unchanged if no replacement is supplied.
+
+### Delete Employee
+
+**DELETE `/api/v1/emp/employees?eid=EMPLOYEE_ID`**
+
+The employee ID must be passed as the `eid` query parameter.
+
+Successful deletion returns:
+
+```http
+204 No Content
+```
+
+The backend also removes the employee's locally stored profile picture when present.
+
+## 8. Profile Picture Uploads
+
+Profile picture uploads are handled through Multer.
+
+### Upload Requirements
+
+| Property | Requirement |
+| --- | --- |
+| Form field | `profile_picture` |
+| File types | JPEG, PNG, WebP |
+| Maximum size | 2 MB |
+| Storage | Local filesystem during development |
+| File naming | Generated unique filename |
+| File validation | MIME type and file signature checks |
+
+Uploaded pictures are stored under:
+
+```text
+backend/uploads/employee-profiles/
+```
+
+The backend serves uploaded pictures at:
+
+```text
+http://localhost:3000/uploads/employee-profiles/FILENAME
+```
+
+Files are assigned generated names rather than using untrusted original filenames.
+
+The uploads directory is excluded from Git.
+
+**Deployment note:** Local filesystem uploads are suitable for development, but cloud deployment requires a durable storage strategy if the hosting platform uses ephemeral storage.
+
+## 9. Database Models
+
+### User Model
+
+The User model contains account-related fields, including:
+
+- Username
+- Email
+- Hashed password
+- Creation and update timestamps
+
+### Employee Model
+
+The Employee model includes:
+
+- First name
+- Last name
+- Email
+- Position
+- Salary
+- Date of joining
+- Department
+- Profile picture path
+- User ownership reference
+- Creation and update timestamps
+
+### Relationship
+
+The relationship between users and employees is one-to-many.
+
+One user can create multiple employees.
+
+Each employee is associated with one user through the `user` field.
+
+Employee ownership is enforced on the backend using the authenticated user's identity.
+
+## 10. Authentication and Authorization
+
+JWT authentication protects employee endpoints.
+
+During login, the backend validates user credentials and issues a signed JWT.
+
+For protected requests, authentication middleware verifies the token and identifies the authenticated user.
+
+Employee ownership is checked before allowing access to individual employee records.
+
+A user cannot retrieve, update, or delete another user's employees.
+
+Common authentication and authorization responses include:
+
+| Status | Meaning |
+| --- | --- |
+| 401 Unauthorized | Missing, invalid, or expired JWT |
+| 403 Forbidden | Employee belongs to another user |
+| 404 Not Found | Requested employee does not exist |
+
+The server does not trust client-supplied ownership fields.
+
+## 11. Input Validation and Error Handling
+
+The backend validates user registration, login, employee fields, employee IDs, and search parameters.
+
+Invalid requests return structured JSON errors.
+
+Common HTTP status codes:
+
+| Status | Description |
+| --- | --- |
+| 200 | Successful GET, login, or update |
+| 201 | Created user or employee |
+| 204 | Employee deleted |
+| 400 | Invalid request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not found |
+| 409 | Duplicate data |
+| 413 | Profile picture exceeds 2 MB |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected server error |
+
+Unsupported profile picture formats return an error.
+
+The centralized error handler prevents internal implementation details from being exposed unnecessarily.
+
+## 12. Security Features
+
+### Password Hashing
+
+Passwords are hashed with bcrypt before being stored in MongoDB.
+
+Plaintext passwords are not stored in the database.
+
+### Helmet
+
+Helmet configures security-related HTTP response headers.
+
+### Rate Limiting
+
+The API uses request rate limiting to help prevent excessive requests and authentication abuse.
+
+### CORS
+
+The backend accepts requests from the configured React frontend origin.
+
+During local development:
+
+```dotenv
+CORS_ORIGIN=http://localhost:5173
+```
+
+The deployed frontend origin must be configured separately before cloud deployment.
+
+### Application Logging
+
+Winston records application activity and errors locally.
+
+Log files are excluded from Git to avoid uploading generated log data.
+
+## 13. Testing
+
+### Code Checks
+
+Run:
+
+```bash
 npm run check
 npm test
-These are code syntax and helper unit tests. They are not a substitute for running MongoDB and all Postman API requests. Do not claim that integration tests passed unless you actually run them.
-12. MongoDB evidence
-After creating both users and their employees, open MongoDB Compass or Atlas's collection viewer. Capture screenshots showing:
-1. Database named comp3123_assignment1.
-2. The users collection with two sample user documents.
-3. Password values looking like bcrypt hashes (typically starting $2a$ or $2b$) rather than plaintext.
-4. The employees collection with multiple employee documents.
-5. Each employee's user ObjectId linking to its owner in the users collection.
-Capture the database before running the two cleanup DELETE requests if you want your employee documents to remain visible in the screenshots. Save the screenshots in screenshots/, along with Postman evidence for signup, login, CRUD, authorization, validation, rate limiting, Helmet response headers, /health, and the sanitized local logs. Mask JWTs, passwords, database secrets and personal information before saving or submitting.
-13. Live Deployment (Vercel)
+```
 
-The COMP3123 Assignment 1 Employee Management REST API is deployed on Vercel.
+These commands check JavaScript syntax and run the included backend tests.
 
-### Production Base URL
+### Postman Testing
 
-https://101436656-comp-3123-assignment1.vercel.app
+The backend was manually tested using Postman.
 
-### Health Check
+Test scenarios included:
 
-https://101436656-comp-3123-assignment1.vercel.app/health
+- User registration and login
+- JWT authentication
+- Employee creation
+- Employee retrieval
+- Employee updates
+- Employee deletion
+- Department and position searches
+- Case-insensitive searches
+- Searches returning no matches
+- Invalid search parameters
+- Missing and expired JWTs
+- Cross-user ownership restrictions
+- Profile picture uploads
+- Invalid image formats
+- Oversized image rejection
+- Profile picture replacement
+- Profile picture cleanup after employee deletion
 
-A successful health check returns HTTP 200 OK and confirms that MongoDB Atlas is connected and the application is running in production.
+The React frontend was also used to verify end-to-end employee CRUD operations.
 
-### Production API Endpoints
+## 14. Integration With React
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /health | Application health check |
-| POST | /api/v1/user/signup | Register a user |
-| POST | /api/v1/user/login | Authenticate and obtain JWT |
-| POST | /api/v1/emp/employees | Create an employee |
-| GET | /api/v1/emp/employees | Retrieve employees |
-| GET | /api/v1/emp/employees/:id | Retrieve an employee by ID |
-| PUT | /api/v1/emp/employees/:id | Update an employee |
-| DELETE | /api/v1/emp/employees?eid=:id | Delete an employee |
+The frontend is located in:
 
-### Testing the Deployed API
+```text
+../frontend/
+```
 
-The API was tested using Postman against the live Vercel deployment.
+The React application uses Axios to communicate with the Express API.
 
-Tests included user registration, login, JWT authentication, employee CRUD operations, ownership authorization, and deletion verification.
+The backend handles:
 
-Protected endpoints require a valid JWT using the Authorization header:
+1. Authentication and authorization
+2. Employee data validation
+3. MongoDB database operations
+4. Employee search
+5. Profile picture storage and cleanup
+6. API responses and errors
 
-Authorization: Bearer YOUR_JWT_TOKEN
+The frontend handles forms, navigation, employee displays, user interaction, and API requests.
 
-MongoDB Atlas provides the production database connection. Database credentials and JWT secrets are configured using Vercel environment variables and are not included in the source code.
+The frontend never connects directly to MongoDB.
+
+## 15. Deployment
+
+The full application has been tested locally.
+
+Cloud deployment or Docker Compose configuration is still pending.
+
+Before cloud deployment, the application will require:
+
+- A reachable backend URL
+- A configured frontend API URL
+- An allowed frontend CORS origin
+- MongoDB Atlas connection settings
+- Secure environment variables
+- Persistent storage for uploaded employee pictures, if needed
+
+The README will be updated with deployment URLs and instructions after the deployment has been completed and verified.
+
+## 16. GitHub Repository
+
+The backend is included in the Assignment 2 repository:
+
+https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs
+
+See the root README for full installation instructions, frontend documentation, and submission details.
+
+**Student ID:** 101436656
+**Course:** COMP3123 Full Stack Development
+**Assignment:** Assignment 2
