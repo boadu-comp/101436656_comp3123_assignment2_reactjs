@@ -1,4 +1,4 @@
-
+import { BACKEND_URL } from '../services/config.js';
 import {
   useCallback,
   useEffect,
@@ -23,7 +23,6 @@ import {
 
 import api from '../services/api.js';
 
-const BACKEND_URL = 'http://localhost:3000';
 
 function Dashboard({ onUnauthorized }) {
   const location = useLocation();

@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../services/config.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
@@ -13,7 +14,6 @@ import {
 
 import api from '../services/api.js';
 
-const BACKEND_URL = 'http://localhost:3000';
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 const ALLOWED_TYPES = [

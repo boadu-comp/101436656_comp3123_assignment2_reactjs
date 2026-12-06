@@ -1,8 +1,8 @@
 {
-  "name": "comp3123-assignment1",
+  "name": "comp3123-assignment2-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "COMP3123 Assignment 1 secure Employee Management REST API",
+  "description": "COMP3123 Assignment 2 Employee Management REST API",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api.js';
 
 import {
   Alert,
@@ -34,9 +34,7 @@ function Register() {
     setLoading(true);
 
     try {
-      await axios.post(
-        'http://localhost:3000/api/v1/user/signup',
-        {
+      await api.post('/user/signup', {
           username: username.trim(),
           email: email.trim(),
           password,
