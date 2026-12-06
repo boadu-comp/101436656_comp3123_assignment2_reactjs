@@ -1,57 +1,198 @@
 # Employee Management System
 
-**COMP3123 Full Stack Development | Assignment 2 (Frontend and MERN Integration)**
+**Course:** COMP3123 Full Stack Development
+
+**Assignment:** Assignment 2 (Frontend and MERN Integration)
+
+**Student Name:** Bakim Boadu
+
 **Student ID:** 101436656
-**Repository:** https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs
 
-## Project Overview
+**GitHub Repository:** https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs
 
-The Employee Management System is a full-stack MERN application built by extending the secure Express backend from Assignment 1 and integrating a React frontend. Users can register, sign in, and manage their own employee records through a responsive web interface. The frontend communicates with a REST API using Axios; MongoDB is accessed only by the backend.
+## 1. Project Overview
 
-The application supports employee creation, viewing, editing, deletion, searching by department and position, and optional employee profile pictures.
+The Employee Management System is a full-stack MERN application developed for COMP3123 Assignment 2.
 
-## Technology Stack
+The project extends the secure Node.js and Express REST API developed for Assignment 1 and integrates it with a React frontend.
+
+Users can register, log in, and manage their own employee records through a responsive web interface. The application supports employee creation, retrieval, updating, deletion, searching by department and position, and optional profile picture uploads.
+
+The React frontend communicates with the Express backend through Axios. MongoDB database operations are handled exclusively by the backend.
+
+Employee records are associated with individual user accounts, and the backend enforces authentication and authorization.
+
+## 2. Technology Stack
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React, Vite, React Router, Axios, React Bootstrap, Bootstrap 5, custom CSS |
-| Backend | Node.js, Express, Mongoose, Multer, CORS |
-| Database | MongoDB Atlas (`comp3123_assignment2`) |
-| Security | JWT, bcrypt password hashing, Helmet, Express Validator, rate limiting, per-user employee authorization |
-| Logging and testing | Winston, Postman, Node.js tests, ESLint, Vite production build |
-| Version control | Git and GitHub |
+| Frontend | React, Vite, JavaScript, JSX |
+| Routing | React Router |
+| HTTP Client | Axios |
+| UI Framework | React Bootstrap, Bootstrap 5 |
+| Styling | Custom CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JSON Web Tokens (JWT), bcryptjs |
+| File Uploads | Multer |
+| Security | Helmet, CORS, Express Validator, Rate Limiting |
+| Logging | Winston |
+| Testing | Postman, Node.js Tests, ESLint, Vite Build |
+| Version Control | Git and GitHub |
 
-## Features
+## 3. Application Features
 
-- **Registration and login:** Register an account and sign in using JWT-based authentication.
-- **Protected frontend routes:** Access to the dashboard and employee forms requires a login session. Logout clears the session token.
-- **Employee directory:** View only employees belonging to the authenticated account, with name, email, position, department, salary and profile picture.
-- **Create, read, update and delete:** Manage employee records using the backend REST API. Deletion requires confirmation.
-- **Search:** Filter employees by department, position, or both. Searches are case-insensitive and scoped to the logged-in user.
-- **Profile pictures:** Upload or replace an optional JPEG, PNG or WebP image, up to 2 MB. Old pictures are removed when replaced or when an employee is deleted.
-- **Responsive interface:** The layout supports desktop, tablet and mobile screens, including a horizontally scrollable employee table.
-- **API safeguards:** Backend validation, ownership checks, Helmet security headers, rate limiting, logging and a health check.
+### User Authentication
 
-## Project Structure
+- Register an account using a username, email, and password.
+- Log in using valid account credentials.
+- Receive a JWT after successful authentication.
+- Store the JWT in browser sessionStorage.
+- Access protected React routes after logging in.
+- Automatically redirect to the Login page when authentication is required.
+- Log out and clear the authentication session.
+
+Passwords are hashed before being stored in MongoDB.
+
+The backend validates JWTs and does not rely solely on frontend route protection.
+
+### Employee Dashboard
+
+The Dashboard displays employee records belonging to the authenticated user.
+
+It includes:
+
+- Employee names and email addresses
+- Positions and departments
+- Salary information
+- Employee profile pictures
+- Edit and Delete actions
+- Search filters
+- Employee summary cards
+
+The summary cards display:
+
+- Number of employees in the current results
+- Number of departments represented
+- Number of employees with profile pictures
+
+### Employee Management
+
+Authenticated users can:
+
+- Create an employee record.
+- Retrieve their employee records.
+- View individual employee details.
+- Edit existing employee information.
+- Delete employee records.
+- Upload and replace employee profile pictures.
+
+The application displays success and error messages after operations.
+
+A confirmation dialog is displayed before deleting an employee.
+
+### Employee Search
+
+Employees can be searched using:
+
+- Department
+- Position
+- Department and position together
+
+Search functionality supports case-insensitive and partial-text matching.
+
+Search results are restricted to employees owned by the authenticated user.
+
+### Profile Picture Management
+
+Employees can have an optional profile picture.
+
+Supported file formats:
+
+- JPEG
+- PNG
+- WebP
+
+Maximum file size: **2 MB**.
+
+The frontend validates the selected file before uploading it.
+
+The backend performs additional validation, including MIME type and file signature checks.
+
+Uploaded files receive generated unique filenames.
+
+When a profile picture is replaced, the previous file is removed.
+
+When an employee is deleted, the associated profile picture is also removed.
+
+### Responsive Design
+
+The application uses a custom navy, blue, and white theme.
+
+Design features include:
+
+- Responsive navigation bar
+- Modern homepage
+- Login and Registration pages
+- Employee Dashboard with summary cards
+- Employee directory
+- Styled search filters
+- Add and Edit Employee forms
+- Profile picture upload controls
+- Employee deletion confirmation modal
+- Success and error notifications
+
+The layout supports desktop, tablet, and mobile screens.
+
+The employee table scrolls horizontally on smaller screens so users can access all columns, including Edit and Delete.
+
+## 4. Project Structure
 
 ```text
 101436656_comp3123_assignment2_reactjs/
 ├── backend/
 │   ├── src/
 │   │   ├── config/
+│   │   │   ├── database.js
+│   │   │   └── env.js
 │   │   ├── controllers/
+│   │   │   ├── employeeController.js
+│   │   │   └── userController.js
 │   │   ├── middleware/
+│   │   │   ├── authenticate.js
+│   │   │   ├── errorHandler.js
+│   │   │   ├── profileUpload.js
+│   │   │   ├── rateLimiters.js
+│   │   │   └── requestLogger.js
 │   │   ├── models/
+│   │   │   ├── Employee.js
+│   │   │   └── User.js
 │   │   ├── routes/
+│   │   │   ├── employeeRoutes.js
+│   │   │   └── userRoutes.js
 │   │   ├── utils/
-│   │   └── validators/
-│   ├── tests/
+│   │   │   ├── ApiError.js
+│   │   │   ├── asyncHandler.js
+│   │   │   ├── employeeFields.js
+│   │   │   ├── logger.js
+│   │   │   └── profilePictures.js
+│   │   ├── validators/
+│   │   │   └── requestValidators.js
+│   │   ├── app.js
+│   │   └── server.js
 │   ├── scripts/
+│   │   └── check-syntax.js
+│   ├── tests/
+│   │   └── employeeFields.test.js
 │   ├── .env.example
+│   ├── .gitignore
+│   ├── index.js
 │   ├── package.json
-│   └── README.md
+│   └── package-lock.json
 ├── frontend/
 │   ├── public/
+│   │   ├── favicon.svg
+│   │   └── icons.svg
 │   ├── src/
 │   │   ├── pages/
 │   │   │   ├── Login.jsx
@@ -59,171 +200,703 @@ The application supports employee creation, viewing, editing, deletion, searchin
 │   │   │   ├── Dashboard.jsx
 │   │   │   ├── CreateEmployee.jsx
 │   │   │   └── EditEmployee.jsx
-│   │   ├── services/api.js
-│   │   ├── styles/theme.css
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── styles/
+│   │   │   └── theme.css
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── .gitignore
+│   ├── eslint.config.js
+│   ├── index.html
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.js
 ├── .gitignore
 └── README.md
 ```
 
-Generated directories such as `node_modules/`, `frontend/dist/`, local logs and uploaded employee pictures are not committed to Git. The local `.env` file is also excluded.
+Generated directories, dependencies, build output, local logs, and uploaded profile pictures are excluded from Git.
 
-## Requirements
+## 5. Installation and Setup
 
-- Node.js and npm compatible with the installed Vite and backend dependencies
-- A MongoDB Atlas cluster or a local MongoDB instance
-- Git (to clone the repository)
+### Prerequisites
+
+- Node.js and npm compatible with the project dependencies
+- MongoDB Atlas account or a compatible MongoDB instance
+- Git
 - A modern web browser
+- Postman for optional API testing
 
-## Local Setup
-
-### 1. Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs.git
+
 cd 101436656_comp3123_assignment2_reactjs
 ```
 
-If you already have the project locally, use your existing project folder instead of cloning it again.
+If the project already exists locally, use the existing project directory.
 
-### 2. Configure and run the backend
+### Step 2: Install Backend Dependencies
+
+Navigate to the backend folder:
 
 ```bash
 cd backend
+
 npm install
+```
+
+### Step 3: Configure Backend Environment Variables
+
+Create an environment file from the provided example:
+
+```bash
 cp .env.example .env
 ```
 
-Open `backend/.env` and set the values required by the backend. For example:
+Configure the environment variables required by the backend.
+
+Example:
 
 ```dotenv
 PORT=3000
 NODE_ENV=development
+
 MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER.mongodb.net/comp3123_assignment2?retryWrites=true&w=majority
+
 JWT_SECRET=REPLACE_WITH_A_LONG_RANDOM_SECRET
 JWT_EXPIRES_IN=1h
+
 CORS_ORIGIN=http://localhost:5173
 ```
 
-The MongoDB URI above is a placeholder. Use your own Atlas connection string, and ensure it connects to the **`comp3123_assignment2`** database. Never commit the real `.env`, Atlas credentials, or JWT signing key.
+Replace the placeholder credentials with your own MongoDB connection information.
 
-Generate a strong local JWT secret if necessary:
+The Assignment 2 database is:
+
+```text
+comp3123_assignment2
+```
+
+Never upload the real `.env` file or expose database credentials and JWT secrets.
+
+A random JWT secret can be generated using:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Start the backend:
+### Step 4: Start the Backend
+
+From the `backend` directory:
 
 ```bash
 npm run dev
 ```
 
-The API runs at **http://localhost:3000**. Verify it at **http://localhost:3000/health**. A healthy response includes `success: true`, `status: "ok"`, and `database: "connected"`.
+The backend runs at:
 
-### 3. Run the React frontend
+http://localhost:3000
 
-Open a **second terminal** from the project root:
+Verify that the backend is running:
+
+http://localhost:3000/health
+
+A successful health-check response includes:
+
+```json
+{
+  "success": true,
+  "status": "ok",
+  "database": "connected"
+}
+```
+
+The response may include additional server information.
+
+### Step 5: Install Frontend Dependencies
+
+Open a second terminal in the main project directory.
 
 ```bash
 cd frontend
+
 npm install
+```
+
+### Step 6: Start the Frontend
+
+```bash
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser. Keep both the backend and frontend servers running.
+The React application runs at:
 
-**Local API configuration:** The current frontend uses `http://localhost:3000` for Axios requests and profile picture URLs. This works for local development. Before cloud deployment, these URLs and the backend CORS origin must be configured for the deployed domains.
+http://localhost:5173
 
-## API Endpoints
+Keep the backend and frontend servers running simultaneously.
 
-**Local API base URL:** `http://localhost:3000`
+The frontend requires the backend to be available for authentication and employee management features.
+
+## 6. Frontend Routes
+
+The application uses React Router for client-side navigation.
+
+| Route | Page | Description |
+| --- | --- | --- |
+| `/` | Home | Application overview and navigation |
+| `/login` | Login | User authentication |
+| `/register` | Register | New account registration |
+| `/dashboard` | Dashboard | Employee directory and management |
+| `/employees/new` | Add Employee | Create a new employee |
+| `/employees/:eid/edit` | Edit Employee | Update employee information |
+
+The Dashboard, Add Employee, and Edit Employee pages require an authenticated session.
+
+Authentication is also independently enforced by the backend API.
+
+## 7. Backend API Documentation
+
+### Base URL
+
+```text
+http://localhost:3000
+```
+
+### API Endpoints
 
 | Method | Endpoint | Purpose | Authentication |
 | --- | --- | --- | --- |
 | POST | `/api/v1/user/signup` | Register a user | Public |
-| POST | `/api/v1/user/login` | Sign in and receive a JWT | Public |
-| GET | `/api/v1/emp/employees` | List the signed-in user's employees | Bearer JWT |
-| GET | `/api/v1/emp/employees/search?department=Engineering` | Search by department and/or position | Bearer JWT |
-| GET | `/api/v1/emp/employees/:eid` | Retrieve one employee | Bearer JWT, owner |
-| POST | `/api/v1/emp/employees` | Create an employee, optionally upload a picture | Bearer JWT |
-| PUT | `/api/v1/emp/employees/:eid` | Update an employee, optionally replace picture | Bearer JWT, owner |
-| DELETE | `/api/v1/emp/employees?eid=EMPLOYEE_ID` | Delete an employee and associated picture | Bearer JWT, owner |
-| GET | `/health` | API and database health check | Public |
+| POST | `/api/v1/user/login` | Log in and receive JWT | Public |
+| GET | `/api/v1/emp/employees` | Retrieve owned employees | JWT |
+| GET | `/api/v1/emp/employees/search` | Search employees | JWT |
+| GET | `/api/v1/emp/employees/:eid` | Retrieve individual employee | JWT and ownership |
+| POST | `/api/v1/emp/employees` | Create employee | JWT |
+| PUT | `/api/v1/emp/employees/:eid` | Update employee | JWT and ownership |
+| DELETE | `/api/v1/emp/employees?eid=ID` | Delete employee | JWT and ownership |
+| GET | `/health` | Application health check | Public |
 
-**Important:** Unlike the GET and PUT routes, the DELETE endpoint accepts the employee ID in the **`eid` query parameter**. A successful deletion returns `204 No Content`.
+### User Registration
 
-### Authentication
+**Endpoint:**
 
-After login, the frontend stores the JWT in browser `sessionStorage` and Axios includes it in protected API requests:
+```http
+POST /api/v1/user/signup
+```
+
+Example JSON request:
+
+```json
+{
+  "username": "demo_user",
+  "email": "demo@example.com",
+  "password": "ExamplePassword123!"
+}
+```
+
+A successful registration returns HTTP `201 Created`.
+
+### User Login
+
+**Endpoint:**
+
+```http
+POST /api/v1/user/login
+```
+
+Example JSON request:
+
+```json
+{
+  "email": "demo@example.com",
+  "password": "ExamplePassword123!"
+}
+```
+
+A successful login returns a JWT that can be used for authenticated API requests.
+
+These credentials are examples only.
+
+### Authentication Header
+
+Protected employee endpoints require:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-The frontend redirects users to the Login page when the API reports that the session is unauthorized. The backend validates the JWT and enforces employee ownership; frontend route protection alone is not a security boundary.
+The backend verifies the JWT before processing protected requests.
 
-### Search requests
+### Create Employee
 
-The search endpoint accepts either or both of these query parameters:
+**Endpoint:**
+
+```http
+POST /api/v1/emp/employees
+```
+
+Example employee data:
+
+```json
+{
+  "first_name": "Alex",
+  "last_name": "Morgan",
+  "email": "alex.morgan@example.com",
+  "position": "Software Developer",
+  "department": "Engineering",
+  "salary": 75000,
+  "date_of_joining": "2026-10-15"
+}
+```
+
+The backend associates the new employee with the authenticated user.
+
+When uploading a profile picture, the frontend submits the employee information using `multipart/form-data`.
+
+The optional picture field is named:
+
+```text
+profile_picture
+```
+
+### Retrieve Employees
+
+**Endpoint:**
+
+```http
+GET /api/v1/emp/employees
+```
+
+Returns employee records belonging to the authenticated user.
+
+### Search Employees
+
+**Endpoint:**
+
+```http
+GET /api/v1/emp/employees/search
+```
+
+Search by department:
 
 ```http
 GET /api/v1/emp/employees/search?department=Engineering
+```
+
+Search by position:
+
+```http
 GET /api/v1/emp/employees/search?position=Developer
+```
+
+Search by both:
+
+```http
 GET /api/v1/emp/employees/search?department=Engineering&position=Developer
 ```
 
-At least one filter is required. Matches are case-insensitive, and results are limited to records owned by the authenticated user.
+At least one search parameter is required.
 
-### Employee fields and picture upload
+Search matching is case-insensitive and supports partial matches.
 
-Employee fields include `first_name`, `last_name`, `email`, `position`, `department`, `salary`, and `date_of_joining`. When creating or editing employees, the React frontend sends these fields using `FormData`. An optional picture is submitted under the key `profile_picture`.
+The backend restricts search results to employees owned by the authenticated user.
 
-Accepted image formats are JPEG, PNG and WebP, with a maximum upload size of 2 MB. The backend validates the upload and stores picture paths in the employee records. Locally, uploaded pictures are served under `/uploads/employee-profiles/`.
+### Retrieve Individual Employee
 
-## Security and Error Handling
+**Endpoint:**
 
-- Passwords are hashed with bcrypt before storage.
-- Protected employee routes require a verified JWT.
-- Employee ownership is checked on the backend, not trusted from client input.
-- Input validation rejects invalid fields and request values.
-- Helmet supplies security-related HTTP response headers.
-- Rate limiting helps protect authentication and API routes.
-- Winston records application activity and errors locally.
-- CORS permits the configured React frontend origin to call the API.
-- Common responses include `400` for invalid input, `401` for missing or expired authentication, `403` for a different user's employee, `404` for missing resources, `413` for oversized profile pictures, and `429` for rate limits.
+```http
+GET /api/v1/emp/employees/:eid
+```
 
-## Testing
+Returns an employee record if the authenticated user owns it.
 
-### Backend
+### Update Employee
 
-From `backend/`:
+**Endpoint:**
+
+```http
+PUT /api/v1/emp/employees/:eid
+```
+
+Allows the authenticated owner to update employee information.
+
+A new profile picture can optionally be uploaded.
+
+If no replacement picture is provided, the existing picture remains unchanged.
+
+### Delete Employee
+
+**Endpoint:**
+
+```http
+DELETE /api/v1/emp/employees?eid=EMPLOYEE_ID
+```
+
+The employee ID must be supplied using the `eid` query parameter.
+
+A successful deletion returns:
+
+```http
+204 No Content
+```
+
+The backend also removes the employee's locally stored profile picture when applicable.
+
+## 8. Database Design
+
+The application uses MongoDB Atlas with Mongoose.
+
+Database:
+
+```text
+comp3123_assignment2
+```
+
+### User Model
+
+User records contain account information, including:
+
+- Username
+- Email
+- Hashed password
+- Creation and update timestamps
+
+### Employee Model
+
+Employee records contain:
+
+- First name
+- Last name
+- Email
+- Position
+- Department
+- Salary
+- Date of joining
+- Profile picture path
+- User ownership reference
+- Creation and update timestamps
+
+### User and Employee Relationship
+
+One user can own multiple employee records.
+
+Each employee references the user who created it.
+
+The backend uses this ownership relationship to restrict access to employee data.
+
+## 9. Profile Picture Uploads
+
+Profile picture uploads are handled by Multer.
+
+| Property | Value |
+| --- | --- |
+| Field name | `profile_picture` |
+| Supported formats | JPEG, PNG, WebP |
+| Maximum size | 2 MB |
+| Filename | Generated unique identifier |
+| Validation | MIME type and image file signature |
+| Local storage | `backend/uploads/employee-profiles/` |
+
+During local development, uploaded images are served from:
+
+```text
+http://localhost:3000/uploads/employee-profiles/FILENAME
+```
+
+The backend validates uploaded files and rejects unsupported formats or files exceeding the size limit.
+
+Existing files are removed when a picture is replaced or an employee record is deleted.
+
+The uploads directory is excluded from Git.
+
+Local filesystem storage is intended for development. Durable file storage must be addressed for deployment platforms where local files are temporary.
+
+## 10. Authentication and Security
+
+### JWT Authentication
+
+The backend issues JWTs after successful login.
+
+Protected API requests require a valid token.
+
+The frontend stores the token in sessionStorage and attaches it to authenticated Axios requests.
+
+Logout clears the stored session token.
+
+### Password Security
+
+Passwords are hashed with bcrypt before being stored in MongoDB.
+
+Plaintext passwords are not stored.
+
+### Employee Ownership
+
+Each employee belongs to a specific user.
+
+The backend checks employee ownership when retrieving, updating, or deleting individual employee records.
+
+Users cannot access employees owned by other accounts.
+
+### Input Validation
+
+Express Validator checks submitted information, including:
+
+- Registration and login fields
+- Employee data
+- Employee IDs
+- Search parameters
+- Supported request fields
+
+### File Upload Validation
+
+Multer enforces supported image types and file size restrictions.
+
+File signature checks provide additional validation.
+
+### Helmet
+
+Helmet configures security-related HTTP response headers.
+
+### Rate Limiting
+
+Rate limiting helps prevent excessive requests and authentication abuse.
+
+### CORS
+
+The backend uses CORS to permit requests from the configured frontend origin.
+
+During local development:
+
+```dotenv
+CORS_ORIGIN=http://localhost:5173
+```
+
+The deployed frontend origin must be configured before cloud deployment.
+
+### Application Logging
+
+Winston records application events and errors.
+
+Generated log files are excluded from version control.
+
+### Error Handling
+
+The backend uses centralized error handling and structured JSON responses.
+
+Common HTTP responses include:
+
+| HTTP Status | Meaning |
+| --- | --- |
+| 200 | Successful request |
+| 201 | Resource created |
+| 204 | Employee deleted |
+| 400 | Invalid request |
+| 401 | Missing, invalid, or expired authentication |
+| 403 | Unauthorized access to another user's employee |
+| 404 | Resource not found |
+| 409 | Duplicate data |
+| 413 | Profile picture exceeds 2 MB |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected server error |
+
+## 11. Frontend Implementation
+
+### Application Components
+
+| Component | Description |
+| --- | --- |
+| `App.jsx` | Routing, navigation, and authentication state |
+| `Login.jsx` | User login form |
+| `Register.jsx` | Account registration form |
+| `Dashboard.jsx` | Employee listing, search, and deletion |
+| `CreateEmployee.jsx` | Employee creation form |
+| `EditEmployee.jsx` | Employee editing form |
+| `api.js` | Axios API client |
+| `theme.css` | Global theme and responsive styling |
+
+### Axios Integration
+
+The frontend uses Axios to send HTTP requests to the Express API.
+
+The shared API client is located in:
+
+```text
+frontend/src/services/api.js
+```
+
+The application includes the authentication token in protected requests.
+
+### Forms and Validation
+
+The frontend provides:
+
+- Required-field validation
+- Email input validation
+- Password confirmation
+- Positive salary validation
+- Date input
+- Profile picture type validation
+- Profile picture size validation
+- API error notifications
+
+The backend independently validates all submitted data.
+
+### Design Theme
+
+The custom theme is located at:
+
+```text
+frontend/src/styles/theme.css
+```
+
+Main theme colours:
+
+| Colour | Hex |
+| --- | --- |
+| Navy | `#17263D` |
+| Blue | `#2563EB` |
+| Background | `#F4F7FB` |
+| White | `#FFFFFF` |
+| Success Green | `#16A34A` |
+
+The theme provides consistent typography, navigation, buttons, forms, cards, tables, and responsive layouts.
+
+## 12. Testing
+
+### Backend Testing
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Run the JavaScript syntax checks:
 
 ```bash
 npm run check
+```
+
+Run the automated backend tests:
+
+```bash
 npm test
 ```
 
-Additional API tests were performed manually in Postman, including authentication, employee ownership, employee CRUD, search filters, upload validation and picture cleanup.
+### Postman Testing
 
-### Frontend
+The backend was manually tested using Postman.
 
-From `frontend/`:
+Test scenarios included:
+
+- User registration
+- User login
+- JWT authentication
+- Employee creation
+- Employee retrieval
+- Employee updates
+- Employee deletion
+- Department search
+- Position search
+- Combined department and position search
+- Case-insensitive searching
+- No-match search results
+- Invalid search parameters
+- Missing JWT
+- Expired JWT
+- Cross-user ownership restrictions
+- Profile picture uploads
+- Invalid file type rejection
+- Oversized file rejection
+- Profile picture replacement
+- Profile picture cleanup after deletion
+
+### Frontend Testing
+
+Navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Run ESLint:
 
 ```bash
 npm run lint
+```
+
+Create a production build:
+
+```bash
 npm run build
 ```
 
-Both commands completed successfully in local testing. Responsive layouts were checked at desktop (`1280 × 800`), tablet (`768 × 1024`) and mobile (`375 × 812`) viewports. The employee table scrolls horizontally on narrow screens.
+Preview the production build:
 
-## Deployment
+```bash
+npm run preview
+```
 
-**Not yet deployed.** Assignment 2 requires either **Docker Compose** or **cloud deployment** for the complete application. Local development alone does not meet this deployment requirement.
+The frontend passed ESLint and Vite production build checks during local development.
 
-Before deploying to the cloud, configure the frontend API base URL, backend CORS origin, MongoDB connection and persistent profile picture storage. The current local upload folder should not be treated as durable storage on a serverless hosting platform.
+Manual testing covered registration, authentication, employee listing, search, creation, editing, deletion, and profile picture functionality.
 
-The public frontend and backend URLs will be added here after successful deployment and end-to-end verification.
+### Responsive Testing
+
+Responsive testing was performed using Firefox Responsive Design Mode.
+
+| Device | Viewport | Result |
+| --- | --- | --- |
+| Desktop | 1280 x 800 | Passed |
+| Tablet | 768 x 1024 | Passed |
+| Mobile | 375 x 812 | Passed |
+
+The mobile navigation collapses appropriately, summary cards stack vertically, form controls adapt to smaller screens, and the employee directory supports horizontal scrolling.
+
+## 13. Git and Version Control
+
+Git is used to track project changes.
+
+The application is hosted in the following GitHub repository:
+
+https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs
+
+The repository contains both the backend and frontend source code.
+
+The `.gitignore` configuration excludes:
+
+- `node_modules/`
+- `.env` files containing credentials
+- `frontend/dist/`
+- Generated logs
+- Locally uploaded employee pictures
+
+Private credentials, JWTs, and generated files should never be committed.
+
+## 14. Deployment
+
+**Deployment status: Pending**
+
+The application currently runs successfully in local development.
+
+Assignment 2 requires the complete application to run using Docker Compose or cloud deployment.
+
+Before cloud deployment, the application must be configured with:
+
+- A deployed backend URL
+- A deployed frontend URL
+- Production MongoDB connection settings
+- Secure environment variables
+- Correct backend CORS configuration
+- Configurable frontend API and image URLs
+- Persistent employee profile picture storage, where required
+
+The current frontend uses `http://localhost:3000` for local API requests and profile pictures.
+
+These URLs must be made configurable before deploying to a separate frontend and backend hosting environment.
+
+The deployed frontend and backend URLs will be added after successful deployment and end-to-end testing.
