@@ -1,4 +1,4 @@
-import { BACKEND_URL } from '../services/config.js';
+import { getProfilePictureUrl } from '../services/config.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
@@ -401,11 +401,11 @@ function EditEmployee({ onUnauthorized }) {
 
               <div className="ems-upload-panel">
                 {currentPicture ? (
-                  <img
+                 <img
                     className="ems-current-photo"
-                    src={`${BACKEND_URL}${currentPicture}`}
+                    src={getProfilePictureUrl(currentPicture)}
                     alt="Current employee profile"
-                  />
+                />
                 ) : (
                   <div className="ems-upload-icon">
                     IMG

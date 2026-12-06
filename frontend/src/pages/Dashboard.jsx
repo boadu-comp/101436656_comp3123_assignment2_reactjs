@@ -1,4 +1,4 @@
-import { BACKEND_URL } from '../services/config.js';
+import { getProfilePictureUrl } from '../services/config.js';
 import {
   useCallback,
   useEffect,
@@ -532,7 +532,7 @@ function Dashboard({ onUnauthorized }) {
                           {employee.profile_picture ? (
                             <img
                               className="ems-employee-avatar"
-                              src={`${BACKEND_URL}${employee.profile_picture}`}
+                              src={getProfilePictureUrl(employee.profile_picture)}
                               alt={`${employee.first_name} ${employee.last_name}`}
                             />
                           ) : (
