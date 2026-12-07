@@ -18,9 +18,9 @@ The project extends the secure Node.js and Express REST API developed for Assign
 
 Users can register, log in, and manage their own employee records through a responsive web interface. The application supports employee creation, retrieval, updating, deletion, searching by department and position, and optional profile picture uploads.
 
-The React frontend communicates with the Express backend through Axios. MongoDB database operations are handled exclusively by the backend.
+The React frontend communicates with the Express backend through Axios. MongoDB database operations are handled exclusively by the backend. Employee profile pictures are stored in Cloudinary and delivered using secure HTTPS URLs.
 
-Employee records are associated with individual user accounts, and the backend enforces authentication and authorization.
+Employee records are associated with individual user accounts, and the backend enforces authentication and authorization. The frontend is deployed on Vercel, the backend on Render, and the database is hosted on MongoDB Atlas.
 
 ## 2. Technology Stack
 
@@ -34,11 +34,12 @@ Employee records are associated with individual user accounts, and the backend e
 | Backend | Node.js, Express.js |
 | Database | MongoDB Atlas, Mongoose |
 | Authentication | JSON Web Tokens (JWT), bcryptjs |
-| File Uploads | Multer |
+| File Uploads and Image Storage | Multer, Cloudinary |
 | Security | Helmet, CORS, Express Validator, Rate Limiting |
 | Logging | Winston |
 | Testing | Postman, Node.js Tests, ESLint, Vite Build |
 | Version Control | Git and GitHub |
+| Cloud Hosting | Vercel (frontend), Render (backend) |
 
 ## 3. Application Features
 
@@ -115,15 +116,11 @@ Supported file formats:
 
 Maximum file size: **2 MB**.
 
-The frontend validates the selected file before uploading it.
+The frontend validates the selected file before uploading it. The backend performs additional checks, including MIME type and file signature validation, using Multer.
 
-The backend performs additional validation, including MIME type and file signature checks.
+The Express backend uploads validated image data to **Cloudinary** using the Node.js SDK. It generates a unique public ID for each image and saves the returned HTTPS image URL in the employee's MongoDB record.
 
-Uploaded files receive generated unique filenames.
-
-When a profile picture is replaced, the previous file is removed.
-
-When an employee is deleted, the associated profile picture is also removed.
+When an image is replaced, the previous Cloudinary asset is deleted after the employee record is successfully updated. When an employee is deleted, the associated Cloudinary image is also removed. Older local image paths are handled for backward compatibility, but Render's filesystem is not persistent storage.
 
 ### Responsive Design
 
@@ -153,6 +150,7 @@ The employee table scrolls horizontally on smaller screens so users can access a
 ├── backend/
 │   ├── src/
 │   │   ├── config/
+│   │   │   ├── cloudinary.js
 │   │   │   ├── database.js
 │   │   │   └── env.js
 │   │   ├── controllers/
@@ -201,16 +199,19 @@ The employee table scrolls horizontally on smaller screens so users can access a
 │   │   │   ├── CreateEmployee.jsx
 │   │   │   └── EditEmployee.jsx
 │   │   ├── services/
-│   │   │   └── api.js
+│   │   │   ├── api.js
+│   │   │   └── config.js
 │   │   ├── styles/
 │   │   │   └── theme.css
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── .env.example
 │   ├── .gitignore
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
+│   ├── vercel.json
 │   └── vite.config.js
 ├── .gitignore
 └── README.md
@@ -270,9 +271,13 @@ JWT_SECRET=REPLACE_WITH_A_LONG_RANDOM_SECRET
 JWT_EXPIRES_IN=1h
 
 CORS_ORIGIN=http://localhost:5173
+
+CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
+CLOUDINARY_API_KEY=YOUR_API_KEY
+CLOUDINARY_API_SECRET=YOUR_API_SECRET
 ```
 
-Replace the placeholder credentials with your own MongoDB connection information.
+Replace the placeholders with your own MongoDB connection details and Cloudinary credentials. Keep the API secret and JWT secret only in the backend environment. Never put Cloudinary private credentials in the Vite frontend.
 
 The Assignment 2 database is:
 
@@ -326,7 +331,21 @@ cd frontend
 npm install
 ```
 
-### Step 6: Start the Frontend
+### Step 6: Configure and Start the Frontend
+
+Create the optional local frontend environment file from the example, from inside `frontend/`:
+
+```bash
+cp .env.example .env.local
+```
+
+Configure the backend URL for local development:
+
+```dotenv
+VITE_BACKEND_URL=http://localhost:3000
+```
+
+The app defaults to `http://localhost:3000` if `VITE_BACKEND_URL` is not defined. Restart Vite after changing environment variables.
 
 ```bash
 npm run dev
@@ -359,11 +378,21 @@ Authentication is also independently enforced by the backend API.
 
 ## 7. Backend API Documentation
 
-### Base URL
+### Base URLs
+
+Local development:
 
 ```text
 http://localhost:3000
 ```
+
+Production backend:
+
+```text
+https://comp3123-assignment2-api.onrender.com
+```
+
+All API endpoints below are relative to the selected backend base URL.
 
 ### API Endpoints
 
@@ -544,7 +573,7 @@ A successful deletion returns:
 204 No Content
 ```
 
-The backend also removes the employee's locally stored profile picture when applicable.
+The backend also removes the employee's associated Cloudinary profile picture when applicable. Legacy local files are cleaned up when present.
 
 ## 8. Database Design
 
@@ -576,7 +605,7 @@ Employee records contain:
 - Department
 - Salary
 - Date of joining
-- Profile picture path
+- Profile picture HTTPS URL (or legacy local path)
 - User ownership reference
 - Creation and update timestamps
 
@@ -590,30 +619,32 @@ The backend uses this ownership relationship to restrict access to employee data
 
 ## 9. Profile Picture Uploads
 
-Profile picture uploads are handled by Multer.
+Multer receives the uploaded file and validates its content before the backend sends it to Cloudinary.
 
 | Property | Value |
 | --- | --- |
 | Field name | `profile_picture` |
 | Supported formats | JPEG, PNG, WebP |
-| Maximum size | 2 MB |
-| Filename | Generated unique identifier |
+| Maximum file size | 2 MB |
+| File naming | Application-generated unique public ID |
 | Validation | MIME type and image file signature |
-| Local storage | `backend/uploads/employee-profiles/` |
+| Storage provider | Cloudinary |
+| MongoDB field | `profile_picture` stores the secure image URL |
+| Asset identifier prefix | `comp3123-assignment2/employee-profiles/` |
 
-During local development, uploaded images are served from:
+### Upload Flow
 
-```text
-http://localhost:3000/uploads/employee-profiles/FILENAME
-```
+1. The frontend sends employee data and the optional picture using `multipart/form-data`.
+2. Multer receives the image in memory and the backend validates the file signature against its declared type.
+3. The backend uploads the image to Cloudinary through the Node.js SDK.
+4. Cloudinary returns a secure HTTPS URL, which is stored in MongoDB.
+5. The frontend displays Cloudinary URLs directly. Legacy `/uploads/employee-profiles/...` paths are supported for backward compatibility.
 
-The backend validates uploaded files and rejects unsupported formats or files exceeding the size limit.
+### Image Replacement and Cleanup
 
-Existing files are removed when a picture is replaced or an employee record is deleted.
+If a database create or update operation fails after a new image has been uploaded, the backend attempts to delete the new image. After a successful image replacement, it attempts to delete the previous image. Deleting an employee also attempts to delete the employee's stored image. Cleanup failures are logged rather than reversing a completed database operation.
 
-The uploads directory is excluded from Git.
-
-Local filesystem storage is intended for development. Durable file storage must be addressed for deployment platforms where local files are temporary.
+A previous filesystem-based upload implementation saved pictures in `backend/uploads/employee-profiles/`. This directory remains excluded from Git and is retained only for legacy compatibility. **New uploads use Cloudinary in both local development and production.** The Render free-tier filesystem should not be relied upon for persistent image storage.
 
 ## 10. Authentication and Security
 
@@ -675,7 +706,13 @@ During local development:
 CORS_ORIGIN=http://localhost:5173
 ```
 
-The deployed frontend origin must be configured before cloud deployment.
+In production, `CORS_ORIGIN` is set to the exact Vercel origin (without a trailing slash):
+
+```dotenv
+CORS_ORIGIN=https://101436656-comp3123-assignment2-reac.vercel.app
+```
+
+The backend permits requests from this configured origin.
 
 ### Application Logging
 
@@ -715,7 +752,8 @@ Common HTTP responses include:
 | `Dashboard.jsx` | Employee listing, search, and deletion |
 | `CreateEmployee.jsx` | Employee creation form |
 | `EditEmployee.jsx` | Employee editing form |
-| `api.js` | Axios API client |
+| `api.js` | Axios API client and JWT request interceptor |
+| `config.js` | Configurable backend URL and profile picture URL handling |
 | `theme.css` | Global theme and responsive styling |
 
 ### Axios Integration
@@ -727,6 +765,8 @@ The shared API client is located in:
 ```text
 frontend/src/services/api.js
 ```
+
+Backend URL configuration and image URL handling are defined in `frontend/src/services/config.js`. The frontend uses `VITE_BACKEND_URL` at build time to target the appropriate backend.
 
 The application includes the authentication token in protected requests.
 
@@ -845,6 +885,21 @@ The frontend passed ESLint and Vite production build checks during local develop
 
 Manual testing covered registration, authentication, employee listing, search, creation, editing, deletion, and profile picture functionality.
 
+### Production End-to-End Verification
+
+The deployed Vercel frontend and Render backend were tested together against MongoDB Atlas and Cloudinary. Verified scenarios included:
+
+- Login and authenticated Dashboard access
+- Employee listing and profile picture display
+- Search by department, position, and combined filters; no-match and clear-filter behavior
+- Creating a temporary employee with a profile picture
+- Updating that employee's position, salary, and profile picture
+- Confirming the upload response contains a Cloudinary HTTPS URL
+- Deleting the temporary employee and verifying the employee count decreased
+- Confirming Cloudinary removed the deleted employee's image while retaining the other employee's image
+
+After testing, the temporary employee was removed and the original employee record was retained.
+
 ### Responsive Testing
 
 Responsive testing was performed using Firefox Responsive Design Mode.
@@ -879,24 +934,70 @@ Private credentials, JWTs, and generated files should never be committed.
 
 ## 14. Deployment
 
-**Deployment status: Pending**
+**Deployment status: Complete**
 
-The application currently runs successfully in local development.
+The full MERN application is deployed to the cloud:
 
-Assignment 2 requires the complete application to run using Docker Compose or cloud deployment.
+| Service | Provider | URL |
+| --- | --- | --- |
+| React frontend | Vercel | https://101436656-comp3123-assignment2-reac.vercel.app |
+| Node.js / Express API | Render | https://comp3123-assignment2-api.onrender.com |
+| API health check | Render | https://comp3123-assignment2-api.onrender.com/health |
+| Database | MongoDB Atlas | `comp3123_assignment2` |
+| Employee image storage | Cloudinary | Secure HTTPS image delivery |
+| Source repository | GitHub | https://github.com/boadu-comp/101436656_comp3123_assignment2_reactjs |
 
-Before cloud deployment, the application must be configured with:
+### Backend Deployment (Render)
 
-- A deployed backend URL
-- A deployed frontend URL
-- Production MongoDB connection settings
-- Secure environment variables
-- Correct backend CORS configuration
-- Configurable frontend API and image URLs
-- Persistent employee profile picture storage, where required
+The Render web service is connected to the GitHub repository and uses these settings:
 
-The current frontend uses `http://localhost:3000` for local API requests and profile pictures.
+| Setting | Value |
+| --- | --- |
+| Root directory | `backend` |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Port | Render-provided `PORT` |
+| Environment | `NODE_ENV=production` |
 
-These URLs must be made configurable before deploying to a separate frontend and backend hosting environment.
+Required backend environment variables (values are configured privately in Render):
 
-The deployed frontend and backend URLs will be added after successful deployment and end-to-end testing.
+```dotenv
+NODE_ENV=production
+MONGODB_URI=YOUR_MONGODB_ATLAS_CONNECTION_STRING
+JWT_SECRET=YOUR_RANDOM_JWT_SECRET
+JWT_EXPIRES_IN=1h
+CORS_ORIGIN=https://101436656-comp3123-assignment2-reac.vercel.app
+CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
+CLOUDINARY_API_KEY=YOUR_API_KEY
+CLOUDINARY_API_SECRET=YOUR_API_SECRET
+```
+
+Render injects `PORT`; there is no need to hardcode a production port. The free Render instance may spin down when inactive, so the first request after inactivity can be delayed.
+
+### Frontend Deployment (Vercel)
+
+Vercel deploys the React/Vite application from the same GitHub repository:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `frontend` |
+| Framework | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Install command | `npm ci` |
+
+Production frontend environment variable:
+
+```dotenv
+VITE_BACKEND_URL=https://comp3123-assignment2-api.onrender.com
+```
+
+`VITE_BACKEND_URL` contains only the backend's public URL. Private API keys, database credentials, and JWT signing secrets are never placed in frontend environment variables.
+
+The `frontend/vercel.json` rewrite sends client-side routes to `index.html`, enabling direct visits to routes such as `/dashboard` and `/employees/:eid/edit`.
+
+### Deployment Verification
+
+The Render health endpoint returned `success: true` with `database: connected` in the production environment. The production Dashboard, employee search, authenticated CRUD operations, Cloudinary image uploads, replacement, and automatic cleanup were verified through the live application.
+
+The tested backend and frontend deployment was built from GitHub commit `0713b6d` (`Use Cloudinary for persistent employee profile pictures`).
